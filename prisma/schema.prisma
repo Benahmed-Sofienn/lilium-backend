@@ -1,0 +1,2043 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model accounts_personalinfo {
+  id                  Int       @id @default(autoincrement())
+  nom                 String?   @db.VarChar(255)
+  pr_nom              String?   @map("prénom") @db.VarChar(255)
+  email               String?   @db.VarChar(254)
+  telephone           String?   @db.VarChar(15)
+  telephone_parent    String?   @db.VarChar(15)
+  commune             String?   @db.VarChar(255)
+  date_of_birth       DateTime? @db.Date
+  adresse             String?
+  carte_identite_scan String?   @db.VarChar(100)
+  documents           String?   @db.VarChar(100)
+  user_id             Int       @unique
+  bank_account        String?   @db.VarChar(255)
+  bank_name           String?   @db.VarChar(255)
+  cans                String?   @db.VarChar(255)
+  code_contrat        String?   @db.VarChar(100)
+  code_section        String?   @db.VarChar(100)
+  gender              String?   @db.VarChar(15)
+  job_name            String?   @db.VarChar(255)
+  pc_paie_id          String?   @db.VarChar(255)
+  salary              Int?
+  situation           String?   @db.VarChar(15)
+  auth_user           auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "accounts_personalinfo_user_id_ff89ee95_fk_auth_user_id")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model accounts_userfile {
+  id        Int       @id @default(autoincrement())
+  ffile     String    @db.VarChar(100)
+  user_id   Int
+  name      String    @db.VarChar(255)
+  auth_user auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "accounts_userfile_user_id_e4e58a84_fk_auth_user_id")
+
+  @@index([user_id], map: "accounts_userfile_user_id_e4e58a84")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model accounts_usernotificationpermissions {
+  id                                           Int       @id @default(autoincrement())
+  can_receive_notification_comment             Boolean
+  can_receive_notification_validation_planning Boolean
+  can_receive_notification_bon_commande        Boolean
+  can_receive_notification_bon_sortie          Boolean
+  can_receive_notification_versement           Boolean
+  can_receive_notification_evaluation          Boolean
+  user_id                                      Int       @unique
+  auth_user                                    auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "accounts_usernotific_user_id_62c3bca7_fk_auth_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model accounts_userproduct {
+  id               Int              @id(map: "accounts_userprofileproduct_pkey") @default(autoincrement())
+  quantity         Int
+  product_id       Int
+  user_id          Int
+  produits_produit produits_produit @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "accounts_userprofile_product_id_af05c43c_fk_produits_")
+  auth_user        auth_user        @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "accounts_userprofileproduct_user_id_0ea4b2d5_fk_auth_user_id")
+
+  @@index([product_id], map: "accounts_userprofileproduct_product_id_af05c43c")
+  @@index([user_id], map: "accounts_userprofileproduct_user_id_0ea4b2d5")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model accounts_userprofile {
+  id                              Int                               @id @default(autoincrement())
+  telephone                       String?                           @db.VarChar(10)
+  adresse                         String                            @db.VarChar(325)
+  activate                        String?                           @unique @db.VarChar(255)
+  rolee                           String                            @db.VarChar(35)
+  can_add_medecin                 Boolean
+  commune_id                      Int?
+  user_id                         Int?                              @unique
+  can_view_visites                Boolean
+  notification_token              String?                           @db.VarChar(255)
+  can_add_client                  Boolean
+  gender                          String                            @db.VarChar(15)
+  recive_mail                     Boolean
+  CNAS                            String?                           @db.VarChar(255)
+  bank_account                    String?                           @db.VarChar(255)
+  bank_name                       String?                           @db.VarChar(255)
+  conge                           Float
+  entry_date                      DateTime                          @db.Date
+  job_name                        String?                           @db.VarChar(255)
+  situation                       String                            @db.VarChar(15)
+  salary                          Int?
+  date_of_birth                   DateTime?                         @db.Date
+  ios_notification_token          String?                           @db.VarChar(255)
+  can_update_medecin              Boolean
+  contract                        String?                           @db.VarChar(100)
+  hidden                          Boolean
+  work_as_commercial              Boolean
+  family                          String                            @db.VarChar(40)
+  speciality_rolee                String                            @db.VarChar(35)
+  company                         String                            @db.VarChar(40)
+  code_contrat                    String?                           @db.VarChar(100)
+  code_section                    String?                           @db.VarChar(100)
+  is_human                        Boolean
+  pc_paie_id                      String?                           @db.VarChar(255)
+  can_send_receive_tasks          Boolean
+  region                          String                            @db.VarChar(35)
+  regions_commune                 regions_commune?                  @relation(fields: [commune_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "accounts_userprofile_commune_id_848a60f7_fk_regions_commune_id")
+  auth_user                       auth_user?                        @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "accounts_userprofile_user_id_92240672_fk_auth_user_id")
+  accounts_userprofile_sectors    accounts_userprofile_sectors[]
+  accounts_userprofile_usersunder accounts_userprofile_usersunder[]
+
+  @@index([activate], map: "accounts_userprofile_activate_503fed8c_like")
+  @@index([commune_id], map: "accounts_userprofile_commune_id_848a60f7")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model accounts_userprofile_sectors {
+  id                   Int                  @id @default(autoincrement())
+  userprofile_id       Int
+  wilaya_id            Int
+  accounts_userprofile accounts_userprofile @relation(fields: [userprofile_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "accounts_userprofile_userprofile_id_d389d531_fk_accounts_")
+  regions_wilaya       regions_wilaya       @relation(fields: [wilaya_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "accounts_userprofile_wilaya_id_ce610ba7_fk_regions_w")
+
+  @@unique([userprofile_id, wilaya_id], map: "accounts_userprofile_sec_userprofile_id_wilaya_id_8670f586_uniq")
+  @@index([userprofile_id], map: "accounts_userprofile_sectors_userprofile_id_d389d531")
+  @@index([wilaya_id], map: "accounts_userprofile_sectors_wilaya_id_ce610ba7")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model accounts_userprofile_usersunder {
+  id                   Int                  @id @default(autoincrement())
+  userprofile_id       Int
+  user_id              Int
+  auth_user            auth_user            @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "accounts_userprofile_user_id_774e1108_fk_auth_user")
+  accounts_userprofile accounts_userprofile @relation(fields: [userprofile_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "accounts_userprofile_userprofile_id_253bf468_fk_accounts_")
+
+  @@unique([userprofile_id, user_id], map: "accounts_userprofile_use_userprofile_id_user_id_9deeae18_uniq")
+  @@index([user_id], map: "accounts_userprofile_usersunder_user_id_774e1108")
+  @@index([userprofile_id], map: "accounts_userprofile_usersunder_userprofile_id_253bf468")
+}
+
+model auth_group {
+  id                     Int                      @id @default(autoincrement())
+  name                   String                   @unique @db.VarChar(150)
+  auth_group_permissions auth_group_permissions[]
+  auth_user_groups       auth_user_groups[]
+
+  @@index([name], map: "auth_group_name_a6ea08ec_like")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model auth_group_permissions {
+  id              Int             @id @default(autoincrement())
+  group_id        Int
+  permission_id   Int
+  auth_permission auth_permission @relation(fields: [permission_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "auth_group_permissio_permission_id_84c5c92e_fk_auth_perm")
+  auth_group      auth_group      @relation(fields: [group_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "auth_group_permissions_group_id_b120cbf9_fk_auth_group_id")
+
+  @@unique([group_id, permission_id], map: "auth_group_permissions_group_id_permission_id_0cd325b0_uniq")
+  @@index([group_id], map: "auth_group_permissions_group_id_b120cbf9")
+  @@index([permission_id], map: "auth_group_permissions_permission_id_84c5c92e")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model auth_permission {
+  id                         Int                          @id @default(autoincrement())
+  name                       String                       @db.VarChar(255)
+  content_type_id            Int
+  codename                   String                       @db.VarChar(100)
+  auth_group_permissions     auth_group_permissions[]
+  django_content_type        django_content_type          @relation(fields: [content_type_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "auth_permission_content_type_id_2f476e4b_fk_django_co")
+  auth_user_user_permissions auth_user_user_permissions[]
+
+  @@unique([content_type_id, codename], map: "auth_permission_content_type_id_codename_01ab375a_uniq")
+  @@index([content_type_id], map: "auth_permission_content_type_id_2f476e4b")
+}
+
+model auth_user {
+  id                                                                                    Int                                                 @id @default(autoincrement())
+  password                                                                              String                                              @db.VarChar(128)
+  last_login                                                                            DateTime?                                           @db.Timestamptz(6)
+  is_superuser                                                                          Boolean
+  username                                                                              String                                              @unique @db.VarChar(150)
+  first_name                                                                            String                                              @db.VarChar(150)
+  last_name                                                                             String                                              @db.VarChar(150)
+  email                                                                                 String                                              @db.VarChar(254)
+  is_staff                                                                              Boolean
+  is_active                                                                             Boolean
+  date_joined                                                                           DateTime                                            @db.Timestamptz(6)
+  accounts_personalinfo                                                                 accounts_personalinfo?
+  accounts_userfile                                                                     accounts_userfile[]
+  accounts_usernotificationpermissions                                                  accounts_usernotificationpermissions?
+  accounts_userproduct                                                                  accounts_userproduct[]
+  accounts_userprofile                                                                  accounts_userprofile?
+  accounts_userprofile_usersunder                                                       accounts_userprofile_usersunder[]
+  auth_user_groups                                                                      auth_user_groups[]
+  auth_user_user_permissions                                                            auth_user_user_permissions[]
+  authtoken_token                                                                       authtoken_token?
+  clients_monthcomment_clients_monthcomment_from_user_idToauth_user                     clients_monthcomment[]                              @relation("clients_monthcomment_from_user_idToauth_user")
+  clients_monthcomment_clients_monthcomment_to_user_idToauth_user                       clients_monthcomment[]                              @relation("clients_monthcomment_to_user_idToauth_user")
+  clients_usertargetmonth                                                               clients_usertargetmonth[]
+  concurents_cproduct                                                                   concurents_cproduct[]
+  deals_deal                                                                            deals_deal[]
+  deals_delegue_representant                                                            deals_delegue_representant[]
+  depenses_spend_depenses_spend_approved_user_idToauth_user                             depenses_spend[]                                    @relation("depenses_spend_approved_user_idToauth_user")
+  depenses_spend_depenses_spend_user_idToauth_user                                      depenses_spend[]                                    @relation("depenses_spend_user_idToauth_user")
+  depenses_spendcomment                                                                 depenses_spendcomment[]
+  deplacement_deplacement_deplacement_deplacement_direction_validated_by_idToauth_user  deplacement_deplacement[]                           @relation("deplacement_deplacement_direction_validated_by_idToauth_user")
+  deplacement_deplacement_deplacement_deplacement_fully_validated_by_idToauth_user      deplacement_deplacement[]                           @relation("deplacement_deplacement_fully_validated_by_idToauth_user")
+  deplacement_deplacement_deplacement_deplacement_supervisor_validated_by_idToauth_user deplacement_deplacement[]                           @relation("deplacement_deplacement_supervisor_validated_by_idToauth_user")
+  deplacement_deplacement_deplacement_deplacement_user_idToauth_user                    deplacement_deplacement[]                           @relation("deplacement_deplacement_user_idToauth_user")
+  django_admin_log                                                                      django_admin_log[]
+  downloads_downloadable_users                                                          downloads_downloadable_users[]
+  holidays_holiday_holidays_holiday_author_idToauth_user                                holidays_holiday[]                                  @relation("holidays_holiday_author_idToauth_user")
+  holidays_holiday_holidays_holiday_user_idToauth_user                                  holidays_holiday[]                                  @relation("holidays_holiday_user_idToauth_user")
+  holidays_leaveabsence                                                                 holidays_leaveabsence[]
+  leaves_absence_leaves_absence_approval_user_idToauth_user                             leaves_absence[]                                    @relation("leaves_absence_approval_user_idToauth_user")
+  leaves_absence_leaves_absence_user_idToauth_user                                      leaves_absence[]                                    @relation("leaves_absence_user_idToauth_user")
+  leaves_leave_leaves_leave_approval_user_idToauth_user                                 leaves_leave[]                                      @relation("leaves_leave_approval_user_idToauth_user")
+  leaves_leave_leaves_leave_author_idToauth_user                                        leaves_leave[]                                      @relation("leaves_leave_author_idToauth_user")
+  leaves_leave_leaves_leave_user_idToauth_user                                          leaves_leave[]                                      @relation("leaves_leave_user_idToauth_user")
+  medecins_medecin_users                                                                medecins_medecin_users[]
+  medecins_medecinmodificationhistory                                                   medecins_medecinmodificationhistory[]
+  medecins_medecinmodificationhistory_users_after                                       medecins_medecinmodificationhistory_users_after[]
+  medecins_medecinmodificationhistory_users_before                                      medecins_medecinmodificationhistory_users_before[]
+  meet_meet_user                                                                        meet_meet_user[]
+  monthly_evaluations_commercial_monthly_evaluation                                     monthly_evaluations_commercial_monthly_evaluation[]
+  monthly_evaluations_directionevaluationtosup                                          monthly_evaluations_directionevaluationtosup[]
+  monthly_evaluations_directiontodelegateevaluation                                     monthly_evaluations_directiontodelegateevaluation[]
+  monthly_evaluations_monthly_evaluation                                                monthly_evaluations_monthly_evaluation[]
+  monthly_evaluations_supevaluation                                                     monthly_evaluations_supevaluation[]
+  monthly_evaluations_supevaluationtodirection                                          monthly_evaluations_supevaluationtodirection[]
+  notifications_notification_users                                                      notifications_notification_users[]
+  notifications_usernotification                                                        notifications_usernotification[]
+  orders_exitorder_orders_exitorder_user_confirmed_idToauth_user                        orders_exitorder[]                                  @relation("orders_exitorder_user_confirmed_idToauth_user")
+  orders_exitorder_orders_exitorder_user_idToauth_user                                  orders_exitorder[]                                  @relation("orders_exitorder_user_idToauth_user")
+  orders_order_orders_order_touser_idToauth_user                                        orders_order[]                                      @relation("orders_order_touser_idToauth_user")
+  orders_order_orders_order_user_idToauth_user                                          orders_order[]                                      @relation("orders_order_user_idToauth_user")
+  plans_plan_plans_plan_client_validation_user_idToauth_user                            plans_plan[]                                        @relation("plans_plan_client_validation_user_idToauth_user")
+  plans_plan_plans_plan_commune_validation_user_idToauth_user                           plans_plan[]                                        @relation("plans_plan_commune_validation_user_idToauth_user")
+  plans_plan_plans_plan_tasks_validation_user_idToauth_user                             plans_plan[]                                        @relation("plans_plan_tasks_validation_user_idToauth_user")
+  plans_plan_plans_plan_user_idToauth_user                                              plans_plan[]                                        @relation("plans_plan_user_idToauth_user")
+  plans_plancomment                                                                     plans_plancomment[]
+  plans_plantask                                                                        plans_plantask[]
+  production_entree                                                                     production_entree[]
+  production_itemorderproductiontransfered                                              production_itemorderproductiontransfered[]
+  production_orderproduction                                                            production_orderproduction[]
+  production_retour                                                                     production_retour[]
+  production_sortie                                                                     production_sortie[]
+  rapports_anomalies                                                                    rapports_anomalies[]
+  rapports_comment                                                                      rapports_comment[]
+  rapports_generatedpdf                                                                 rapports_generatedpdf[]
+  rapports_rapport                                                                      rapports_rapport[]
+  supervisors_evaluations_supervisor_evaluation                                         supervisors_evaluations_supervisor_evaluation[]
+  versement_creance                                                                     versement_creance[]
+  versement_creanceclient                                                               versement_creanceclient[]
+  versement_paybookuser                                                                 versement_paybookuser[]
+
+  @@index([username], map: "auth_user_username_6821ab7c_like")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model auth_user_groups {
+  id         Int        @id @default(autoincrement())
+  user_id    Int
+  group_id   Int
+  auth_group auth_group @relation(fields: [group_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "auth_user_groups_group_id_97559544_fk_auth_group_id")
+  auth_user  auth_user  @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "auth_user_groups_user_id_6a12ed8b_fk_auth_user_id")
+
+  @@unique([user_id, group_id], map: "auth_user_groups_user_id_group_id_94350c0c_uniq")
+  @@index([group_id], map: "auth_user_groups_group_id_97559544")
+  @@index([user_id], map: "auth_user_groups_user_id_6a12ed8b")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model auth_user_user_permissions {
+  id              Int             @id @default(autoincrement())
+  user_id         Int
+  permission_id   Int
+  auth_permission auth_permission @relation(fields: [permission_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "auth_user_user_permi_permission_id_1fbb5f2c_fk_auth_perm")
+  auth_user       auth_user       @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "auth_user_user_permissions_user_id_a95ead1b_fk_auth_user_id")
+
+  @@unique([user_id, permission_id], map: "auth_user_user_permissions_user_id_permission_id_14a6b632_uniq")
+  @@index([permission_id], map: "auth_user_user_permissions_permission_id_1fbb5f2c")
+  @@index([user_id], map: "auth_user_user_permissions_user_id_a95ead1b")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model authtoken_token {
+  key       String    @id @db.VarChar(40)
+  created   DateTime  @db.Timestamptz(6)
+  user_id   Int       @unique
+  auth_user auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "authtoken_token_user_id_35299eff_fk_auth_user_id")
+
+  @@index([key], map: "authtoken_token_key_10f0b77e_like")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model clients_client {
+  id                   BigInt                @id @default(autoincrement())
+  name                 String                @db.VarChar(100)
+  supergro             Boolean
+  wilaya_id            Int
+  related_client_id    BigInt?
+  clients_client       clients_client?       @relation("clients_clientToclients_client", fields: [related_client_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_client_related_client_id_f3375919_fk_clients_client_id")
+  other_clients_client clients_client[]      @relation("clients_clientToclients_client")
+  regions_wilaya       regions_wilaya        @relation(fields: [wilaya_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_client_wilaya_id_11d0bc63_fk_regions_wilaya_id")
+  clients_order        clients_order[]
+  clients_ordersource  clients_ordersource[]
+  orders_order         orders_order[]
+
+  @@index([related_client_id], map: "clients_client_related_client_id_f3375919")
+  @@index([wilaya_id], map: "clients_client_wilaya_id_11d0bc63")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model clients_monthcomment {
+  id                                                     BigInt     @id @default(autoincrement())
+  date                                                   DateTime   @db.Date
+  comment                                                String
+  from_user_id                                           Int
+  date_added                                             DateTime   @db.Timestamptz(6)
+  to_user_id                                             Int?
+  auth_user_clients_monthcomment_from_user_idToauth_user auth_user  @relation("clients_monthcomment_from_user_idToauth_user", fields: [from_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_monthcomment_from_user_id_a949230f_fk_auth_user_id")
+  auth_user_clients_monthcomment_to_user_idToauth_user   auth_user? @relation("clients_monthcomment_to_user_idToauth_user", fields: [to_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_monthcomment_to_user_id_d627487a_fk_auth_user_id")
+
+  @@index([to_user_id], map: "clients_monthcomment_target_user_id_b0e48b37")
+  @@index([from_user_id], map: "clients_monthcomment_user_id_387d6578")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model clients_order {
+  id                   BigInt                 @id @default(autoincrement())
+  client_id            BigInt?
+  source_id            BigInt
+  date                 DateTime               @db.Date
+  clients_client       clients_client?        @relation(fields: [client_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_order_client_id_54046f14_fk_clients_client_id")
+  clients_ordersource  clients_ordersource    @relation(fields: [source_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_order_source_id_41bc7e06_fk_clients_ordersource_id")
+  clients_orderproduct clients_orderproduct[]
+
+  @@index([client_id], map: "clients_order_client_id_54046f14")
+  @@index([source_id], map: "clients_order_source_id_41bc7e06")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model clients_orderproduct {
+  id               BigInt           @id @default(autoincrement())
+  qtt              Int
+  order_id         BigInt
+  produit_id       Int
+  clients_order    clients_order    @relation(fields: [order_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_orderproduct_order_id_7a57cae7_fk_clients_order_id")
+  produits_produit produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_orderproduct_produit_id_a2dc002c_fk_produits_produit_id")
+
+  @@index([order_id], map: "clients_orderproduct_order_id_7a57cae7")
+  @@index([produit_id], map: "clients_orderproduct_produit_id_a2dc002c")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model clients_ordersource {
+  id                         BigInt                       @id @default(autoincrement())
+  date                       DateTime                     @db.Date
+  source_id                  BigInt
+  attachement_file           String?                      @db.VarChar(100)
+  excel_file                 String?                      @db.VarChar(100)
+  source_file_id             BigInt?
+  clients_order              clients_order[]
+  clients_source             clients_source?              @relation(fields: [source_file_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_ordersource_source_file_id_5e957cd4_fk_clients_s")
+  clients_client             clients_client               @relation(fields: [source_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_ordersource_source_id_09598a9b_fk_clients_client_id")
+  clients_ordersourceproduct clients_ordersourceproduct[]
+
+  @@index([source_file_id], map: "clients_ordersource_source_file_id_5e957cd4")
+  @@index([source_id], map: "clients_ordersource_source_id_09598a9b")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model clients_ordersourceproduct {
+  id                  BigInt              @id @default(autoincrement())
+  qtt                 Int
+  produit_id          Int
+  source_id           BigInt
+  produits_produit    produits_produit    @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_ordersourcep_produit_id_c1e99c74_fk_produits_")
+  clients_ordersource clients_ordersource @relation(fields: [source_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_ordersourcep_source_id_0a55fd23_fk_clients_o")
+
+  @@index([produit_id], map: "clients_ordersourceproduct_produit_id_c1e99c74")
+  @@index([source_id], map: "clients_ordersourceproduct_source_id_0a55fd23")
+}
+
+model clients_source {
+  id                  BigInt                @id @default(autoincrement())
+  excel_file          String?               @db.VarChar(100)
+  date                DateTime              @db.Date
+  date_added          DateTime              @db.Date
+  clients_ordersource clients_ordersource[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model clients_usertargetmonth {
+  id                             BigInt                           @id @default(autoincrement())
+  date                           DateTime?                        @db.Date
+  user_id                        Int
+  auth_user                      auth_user                        @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_usertargetmonth_user_id_034121ec_fk_auth_user_id")
+  clients_usertargetmonthproduct clients_usertargetmonthproduct[]
+
+  @@unique([user_id, date], map: "clients_usertargetmonth_user_id_date_68020757_uniq")
+  @@index([user_id], map: "clients_usertargetmonth_user_id_034121ec")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model clients_usertargetmonthproduct {
+  id                      BigInt                  @id @default(autoincrement())
+  quantity                Int
+  product_id              Int
+  usermonth_id            BigInt
+  produits_produit        produits_produit        @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_usertargetmo_product_id_57127fa0_fk_produits_")
+  clients_usertargetmonth clients_usertargetmonth @relation(fields: [usermonth_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "clients_usertargetmo_usermonth_id_f8c2963c_fk_clients_u")
+
+  @@index([product_id], map: "clients_usertargetmonthproduct_product_id_57127fa0")
+  @@index([usermonth_id], map: "clients_usertargetmonthproduct_usermonth_id_f8c2963c")
+}
+
+model company_company {
+  id        BigInt  @id @default(autoincrement())
+  name      String  @db.VarChar(255)
+  adress    String  @db.VarChar(255)
+  r_c       String  @db.VarChar(255)
+  fiscal_id String  @db.VarChar(255)
+  a_i       String  @db.VarChar(255)
+  n_i_s     String  @db.VarChar(255)
+  mobile    String? @db.VarChar(255)
+  mobile_2  String? @db.VarChar(255)
+  mobile_3  String? @db.VarChar(255)
+  mobile_4  String? @db.VarChar(255)
+  phone     String? @db.VarChar(255)
+  phone_2   String? @db.VarChar(255)
+  bank_name String  @db.VarChar(255)
+  r_i_b     String  @db.VarChar(255)
+  i_b_a_n   String  @db.VarChar(255)
+  file      String? @db.VarChar(255)
+  logo      String? @db.VarChar(100)
+  email     String? @db.VarChar(255)
+  activit_  String? @map("activité") @db.VarChar(500)
+  swift     String? @db.VarChar(255)
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model concurents_composition {
+  id                  BigInt              @id @default(autoincrement())
+  name                String              @db.VarChar(255)
+  qtt                 String              @db.VarChar(255)
+  product_id          BigInt
+  concurents_cproduct concurents_cproduct @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "concurents_compositi_product_id_afe783f0_fk_concurent")
+
+  @@index([product_id], map: "concurents_composition_product_id_afe783f0")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model concurents_cproduct {
+  id                     BigInt                   @id @default(autoincrement())
+  company                String                   @db.VarChar(255)
+  name                   String                   @db.VarChar(255)
+  country                String                   @db.VarChar(255)
+  price                  String                   @db.VarChar(255)
+  treatment_duration     String                   @db.VarChar(255)
+  good                   String
+  bad                    String
+  observations           String
+  image                  String?                  @db.VarChar(100)
+  brochure               String?                  @db.VarChar(100)
+  valid                  Boolean
+  product_id             Int
+  shape_id               BigInt
+  marketing              String                   @db.VarChar(255)
+  user_id                Int?
+  image_3                String?                  @db.VarChar(100)
+  image_2                String?                  @db.VarChar(100)
+  concurents_composition concurents_composition[]
+  produits_produit       produits_produit         @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "concurents_cproduct_product_id_a05765a8_fk_produits_produit_id")
+  concurents_shape       concurents_shape         @relation(fields: [shape_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "concurents_cproduct_shape_id_f009d298_fk_concurents_shape_id")
+  auth_user              auth_user?               @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "concurents_cproduct_user_id_7344f673_fk_auth_user_id")
+
+  @@index([product_id], map: "concurents_cproduct_product_id_a05765a8")
+  @@index([shape_id], map: "concurents_cproduct_shape_id_f009d298")
+  @@index([user_id], map: "concurents_cproduct_user_id_7344f673")
+}
+
+model concurents_shape {
+  id                  BigInt                @id @default(autoincrement())
+  name                String                @db.VarChar(255)
+  concurents_cproduct concurents_cproduct[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model deals_deal {
+  id                         BigInt                       @id @default(autoincrement())
+  added                      DateTime                     @db.Date
+  starting_date              DateTime                     @db.Date
+  ending_date                DateTime                     @db.Date
+  payment_date               DateTime?                    @db.Date
+  description                String                       @db.VarChar(255)
+  cost                       String                       @db.VarChar(255)
+  status_id                  BigInt?
+  user_id                    Int
+  dtype_id                   BigInt
+  deals_dealtype             deals_dealtype               @relation(fields: [dtype_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deals_deal_dtype_id_bb5ee62c_fk_deals_dealtype_id")
+  deals_dealstatus           deals_dealstatus?            @relation(fields: [status_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deals_deal_status_id_5258fce8_fk_deals_dealstatus_id")
+  auth_user                  auth_user                    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deals_deal_user_id_ee936300_fk_auth_user_id")
+  deals_deal_medecin         deals_deal_medecin[]
+  deals_dealcomment          deals_dealcomment[]
+  deals_dealproduct          deals_dealproduct[]
+  deals_delegue_representant deals_delegue_representant[]
+
+  @@index([dtype_id], map: "deals_deal_dtype_id_bb5ee62c")
+  @@index([status_id], map: "deals_deal_status_id_5258fce8")
+  @@index([user_id], map: "deals_deal_user_id_ee936300")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model deals_deal_medecin {
+  id               Int              @id @default(autoincrement())
+  deal_id          BigInt
+  medecin_id       Int
+  deals_deal       deals_deal       @relation(fields: [deal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deals_deal_medecin_deal_id_76398b20_fk_deals_deal_id")
+  medecins_medecin medecins_medecin @relation(fields: [medecin_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deals_deal_medecin_medecin_id_b964cf51_fk_medecins_medecin_id")
+
+  @@unique([deal_id, medecin_id], map: "deals_deal_medecin_deal_id_medecin_id_c76ee69d_uniq")
+  @@index([deal_id], map: "deals_deal_medecin_deal_id_76398b20")
+  @@index([medecin_id], map: "deals_deal_medecin_medecin_id_b964cf51")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model deals_dealcomment {
+  id         BigInt     @id @default(autoincrement())
+  added      DateTime   @db.Timestamptz(6)
+  comment    String
+  deal_id    BigInt
+  deals_deal deals_deal @relation(fields: [deal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deals_dealcomment_deal_id_3d981ce6_fk_deals_deal_id")
+
+  @@index([deal_id], map: "deals_dealcomment_status_id_a39559a1")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model deals_dealproduct {
+  id               BigInt           @id @default(autoincrement())
+  qtt              Int
+  deal_id          BigInt
+  product_id       Int
+  deals_deal       deals_deal       @relation(fields: [deal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deals_dealproduct_deal_id_df31bf49_fk_deals_deal_id")
+  produits_produit produits_produit @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deals_dealproduct_product_id_e4be7af2_fk_produits_produit_id")
+
+  @@index([deal_id], map: "deals_dealproduct_deal_id_df31bf49")
+  @@index([product_id], map: "deals_dealproduct_product_id_e4be7af2")
+}
+
+model deals_dealstatus {
+  id          BigInt       @id @default(autoincrement())
+  description String       @db.VarChar(255)
+  deals_deal  deals_deal[]
+}
+
+model deals_dealtype {
+  id          BigInt       @id @default(autoincrement())
+  description String       @db.VarChar(255)
+  deals_deal  deals_deal[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model deals_delegue_representant {
+  id                        BigInt      @id @default(autoincrement())
+  added                     DateTime    @db.Timestamptz(6)
+  date_debut_recuperation   DateTime?   @db.Date
+  date_reprise_recuperation DateTime?   @db.Date
+  comment                   String?
+  deal_id                   BigInt?
+  user_id                   Int?
+  deals_deal                deals_deal? @relation(fields: [deal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deals_delegue_representant_deal_id_3d6a7001_fk_deals_deal_id")
+  auth_user                 auth_user?  @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deals_delegue_representant_user_id_ce1594ac_fk_auth_user_id")
+
+  @@index([deal_id], map: "deals_delegue_representant_deal_id_3d6a7001")
+  @@index([user_id], map: "deals_delegue_representant_user_id_ce1594ac")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model depenses_spend {
+  id                                                   BigInt                  @id @default(autoincrement())
+  added                                                DateTime                @db.Date
+  reason                                               String?
+  spender                                              String
+  attachement                                          String?                 @db.VarChar(255)
+  price                                                Int
+  price_in_letters                                     String?
+  administration_comment                               String?
+  status                                               String
+  nature_depense                                       String?
+  user_id                                              Int
+  url                                                  String?
+  approved_date                                        DateTime?               @db.Timestamptz(6)
+  approved_user_id                                     Int?
+  auth_user_depenses_spend_approved_user_idToauth_user auth_user?              @relation("depenses_spend_approved_user_idToauth_user", fields: [approved_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "depenses_spend_approved_user_id_b8d4577e_fk_auth_user_id")
+  auth_user_depenses_spend_user_idToauth_user          auth_user               @relation("depenses_spend_user_idToauth_user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "depenses_spend_user_id_ff1ad143_fk_auth_user_id")
+  depenses_spendcomment                                depenses_spendcomment[]
+
+  @@index([approved_user_id], map: "depenses_spend_approved_user_id_b8d4577e")
+  @@index([user_id], map: "depenses_spend_user_id_ff1ad143")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model depenses_spendcomment {
+  id             BigInt         @id @default(autoincrement())
+  added          DateTime       @db.Date
+  comment        String?
+  spend_id       BigInt
+  user_id        Int
+  depenses_spend depenses_spend @relation(fields: [spend_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "depenses_spendcomment_spend_id_be6b9e2e_fk_depenses_spend_id")
+  auth_user      auth_user      @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "depenses_spendcomment_user_id_4ae32036_fk_auth_user_id")
+
+  @@index([spend_id], map: "depenses_spendcomment_spend_id_be6b9e2e")
+  @@index([user_id], map: "depenses_spendcomment_user_id_4ae32036")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model deplacement_deplacement {
+  id                                                                      BigInt                   @id @default(autoincrement())
+  start_date                                                              DateTime                 @db.Date
+  end_date                                                                DateTime                 @db.Date
+  nb_jours                                                                Int
+  nb_nuits                                                                Int
+  wilaya1                                                                 String                   @db.VarChar(100)
+  wilaya2                                                                 String                   @db.VarChar(100)
+  distance                                                                Float
+  created_at                                                              DateTime                 @db.Timestamptz(6)
+  user_id                                                                 Int
+  direction_validated_at                                                  DateTime?                @db.Timestamptz(6)
+  direction_validated_by_id                                               Int?
+  fully_validated_at                                                      DateTime?                @db.Timestamptz(6)
+  fully_validated_by_id                                                   Int?
+  status                                                                  String                   @db.VarChar(50)
+  supervisor_validated_at                                                 DateTime?                @db.Timestamptz(6)
+  supervisor_validated_by_id                                              Int?
+  auth_user_deplacement_deplacement_direction_validated_by_idToauth_user  auth_user?               @relation("deplacement_deplacement_direction_validated_by_idToauth_user", fields: [direction_validated_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deplacement_deplacem_direction_validated__305aec39_fk_auth_user")
+  auth_user_deplacement_deplacement_fully_validated_by_idToauth_user      auth_user?               @relation("deplacement_deplacement_fully_validated_by_idToauth_user", fields: [fully_validated_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deplacement_deplacem_fully_validated_by_i_04ae9696_fk_auth_user")
+  auth_user_deplacement_deplacement_supervisor_validated_by_idToauth_user auth_user?               @relation("deplacement_deplacement_supervisor_validated_by_idToauth_user", fields: [supervisor_validated_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deplacement_deplacem_supervisor_validated_29906d52_fk_auth_user")
+  auth_user_deplacement_deplacement_user_idToauth_user                    auth_user                @relation("deplacement_deplacement_user_idToauth_user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deplacement_deplacement_user_id_80c1b2ce_fk_auth_user_id")
+  deplacement_nuitdetail                                                  deplacement_nuitdetail[]
+
+  @@index([direction_validated_by_id], map: "deplacement_deplacement_direction_validated_by_id_305aec39")
+  @@index([fully_validated_by_id], map: "deplacement_deplacement_fully_validated_by_id_04ae9696")
+  @@index([supervisor_validated_by_id], map: "deplacement_deplacement_supervisor_validated_by_id_29906d52")
+  @@index([user_id], map: "deplacement_deplacement_user_id_80c1b2ce")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model deplacement_nuitdetail {
+  id                      BigInt                  @id @default(autoincrement())
+  nuit                    Int
+  start_date              DateTime                @db.Date
+  end_date                DateTime                @db.Date
+  deplacement_id          BigInt
+  deplacement_deplacement deplacement_deplacement @relation(fields: [deplacement_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "deplacement_nuitdeta_deplacement_id_55019781_fk_deplaceme")
+
+  @@index([deplacement_id], map: "deplacement_nuitdetail_deplacement_id_55019781")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model django_admin_log {
+  id                  Int                  @id @default(autoincrement())
+  action_time         DateTime             @db.Timestamptz(6)
+  object_id           String?
+  object_repr         String               @db.VarChar(200)
+  action_flag         Int                  @db.SmallInt
+  change_message      String
+  content_type_id     Int?
+  user_id             Int
+  django_content_type django_content_type? @relation(fields: [content_type_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "django_admin_log_content_type_id_c4bce8eb_fk_django_co")
+  auth_user           auth_user            @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "django_admin_log_user_id_c564eba6_fk_auth_user_id")
+
+  @@index([content_type_id], map: "django_admin_log_content_type_id_c4bce8eb")
+  @@index([user_id], map: "django_admin_log_user_id_c564eba6")
+}
+
+model django_content_type {
+  id               Int                @id @default(autoincrement())
+  app_label        String             @db.VarChar(100)
+  model            String             @db.VarChar(100)
+  auth_permission  auth_permission[]
+  django_admin_log django_admin_log[]
+
+  @@unique([app_label, model], map: "django_content_type_app_label_model_76bd3d3b_uniq")
+}
+
+model django_migrations {
+  id      Int      @id @default(autoincrement())
+  app     String   @db.VarChar(255)
+  name    String   @db.VarChar(255)
+  applied DateTime @db.Timestamptz(6)
+}
+
+model django_session {
+  session_key  String   @id @db.VarChar(40)
+  session_data String
+  expire_date  DateTime @db.Timestamptz(6)
+
+  @@index([expire_date], map: "django_session_expire_date_a5c62663")
+  @@index([session_key], map: "django_session_session_key_c0390e0f_like")
+}
+
+model downloads_downloadable {
+  id                           BigInt                         @id @default(autoincrement())
+  attachement                  String                         @db.VarChar(100)
+  link_name                    String                         @db.VarChar(100)
+  downloads_downloadable_users downloads_downloadable_users[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model downloads_downloadable_users {
+  id                     Int                    @id @default(autoincrement())
+  downloadable_id        BigInt
+  user_id                Int
+  downloads_downloadable downloads_downloadable @relation(fields: [downloadable_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "downloads_downloadab_downloadable_id_37d74579_fk_downloads")
+  auth_user              auth_user              @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "downloads_downloadable_users_user_id_ccd4d30c_fk_auth_user_id")
+
+  @@unique([downloadable_id, user_id], map: "downloads_downloadable_u_downloadable_id_user_id_4a1dc0da_uniq")
+  @@index([downloadable_id], map: "downloads_downloadable_users_downloadable_id_37d74579")
+  @@index([user_id], map: "downloads_downloadable_users_user_id_ccd4d30c")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model fournisseurs_achat {
+  id                BigInt            @id @default(autoincrement())
+  Quantity          Int
+  item_id           BigInt
+  unit              String            @db.VarChar(10)
+  fournisseurs_item fournisseurs_item @relation(fields: [item_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fournisseurs_achat_item_id_f570b294_fk_fournisseurs_item_id")
+
+  @@index([item_id], map: "fournisseurs_achat_item_id_f570b294")
+}
+
+model fournisseurs_fournisseur {
+  id                       BigInt                     @id @default(autoincrement())
+  added                    DateTime                   @db.Date
+  activite                 String                     @db.VarChar(100)
+  adresse                  String                     @db.VarChar(100)
+  code_postal              String?                    @db.VarChar(50)
+  email                    String?                    @db.VarChar(100)
+  famille                  String
+  mode_de_reglement        String
+  numero_de_telephone      String?                    @db.VarChar(15)
+  pays                     String
+  representant             String?                    @db.VarChar(100)
+  societe                  String                     @db.VarChar(100)
+  fournisseurs_information fournisseurs_information[]
+  fournisseurs_item        fournisseurs_item[]
+  production_entree        production_entree[]
+  production_retour        production_retour[]
+  production_sortie        production_sortie[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model fournisseurs_information {
+  id                       BigInt                   @id(map: "fournisseurs_informations_pkey") @default(autoincrement())
+  rc                       String                   @db.VarChar(100)
+  id_fiscal                String                   @db.VarChar(100)
+  compte_bancaire          String                   @db.VarChar(100)
+  compte_comptable         String                   @db.VarChar(100)
+  nis                      String                   @db.VarChar(100)
+  rib                      String                   @db.VarChar(100)
+  nif                      String                   @db.VarChar(100)
+  banque                   String                   @db.VarChar(100)
+  fournisseur_id           BigInt
+  fournisseurs_fournisseur fournisseurs_fournisseur @relation(fields: [fournisseur_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fournisseurs_informa_fournisseur_id_bce4645e_fk_fournisse")
+
+  @@index([fournisseur_id], map: "fournisseurs_informations_fournisseur_id_bce4645e")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model fournisseurs_item {
+  id                        BigInt                      @id @default(autoincrement())
+  type                      String?                     @db.VarChar(1000)
+  description               String                      @db.VarChar(1000)
+  fournisseur_id            BigInt
+  fournisseurs_achat        fournisseurs_achat[]
+  fournisseurs_fournisseur  fournisseurs_fournisseur    @relation(fields: [fournisseur_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fournisseurs_item_fournisseur_id_e8657616_fk_fournisse")
+  fournisseurs_item_product fournisseurs_item_product[]
+  fournisseurs_sortie       fournisseurs_sortie[]
+
+  @@index([fournisseur_id], map: "fournisseurs_item_fournisseur_id_e8657616")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model fournisseurs_item_product {
+  id                Int               @id @default(autoincrement())
+  item_id           BigInt
+  produit_id        Int
+  fournisseurs_item fournisseurs_item @relation(fields: [item_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fournisseurs_item_pr_item_id_ba029aeb_fk_fournisse")
+  produits_produit  produits_produit  @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fournisseurs_item_pr_produit_id_8bef5375_fk_produits_")
+
+  @@unique([item_id, produit_id], map: "fournisseurs_item_product_item_id_produit_id_e55169bc_uniq")
+  @@index([item_id], map: "fournisseurs_item_product_item_id_ba029aeb")
+  @@index([produit_id], map: "fournisseurs_item_product_produit_id_8bef5375")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model fournisseurs_sortie {
+  id                BigInt            @id @default(autoincrement())
+  Quantity          Int
+  unit              String            @db.VarChar(10)
+  destination       String            @db.VarChar(100)
+  item_id           BigInt
+  fournisseurs_item fournisseurs_item @relation(fields: [item_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fournisseurs_sortie_item_id_21745daa_fk_fournisseurs_item_id")
+
+  @@index([item_id], map: "fournisseurs_sortie_item_id_21745daa")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model holidays_holiday {
+  id                                              BigInt    @id @default(autoincrement())
+  start_date                                      DateTime  @db.Date
+  end_date                                        DateTime  @db.Date
+  approved                                        Boolean
+  user_id                                         Int
+  adress                                          String    @db.VarChar(255)
+  type_conge                                      String    @db.VarChar(255)
+  added                                           DateTime  @db.Date
+  description                                     String?   @db.VarChar(255)
+  author_id                                       Int
+  auth_user_holidays_holiday_author_idToauth_user auth_user @relation("holidays_holiday_author_idToauth_user", fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "holidays_holiday_author_id_8053b14f_fk_auth_user_id")
+  auth_user_holidays_holiday_user_idToauth_user   auth_user @relation("holidays_holiday_user_idToauth_user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "holidays_holiday_user_id_c9e58450_fk_auth_user_id")
+
+  @@index([author_id], map: "holidays_holiday_author_id_8053b14f")
+  @@index([user_id], map: "holidays_holiday_user_id_c9e58450")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model holidays_leaveabsence {
+  id          BigInt    @id @default(autoincrement())
+  start_date  DateTime  @db.Date
+  end_date    DateTime  @db.Date
+  approved    Boolean
+  user_id     Int
+  added       DateTime  @db.Date
+  adress      String    @db.VarChar(255)
+  description String?   @db.VarChar(255)
+  type_conge  String    @db.VarChar(255)
+  auth_user   auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "holidays_leaveabsence_user_id_d54c633f_fk_auth_user_id")
+
+  @@index([user_id], map: "holidays_leaveabsence_user_id_d54c633f")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model leaves_absence {
+  id                                                   BigInt              @id @default(autoincrement())
+  date                                                 DateTime            @db.Date
+  attachement                                          String?             @db.VarChar(100)
+  added                                                DateTime            @db.Date
+  user_id                                              Int
+  approved                                             String              @db.VarChar(10)
+  approval_date                                        DateTime?           @db.Date
+  attachement_upload_date                              DateTime?           @db.Timestamptz(6)
+  approval_user_id                                     Int?
+  observation                                          String?             @db.VarChar(255)
+  absence_type_id                                      BigInt?
+  reason                                               String?             @db.VarChar(255)
+  leaves_absencetype                                   leaves_absencetype? @relation(fields: [absence_type_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "leaves_absence_absence_type_id_bbeeaf77_fk_leaves_ab")
+  auth_user_leaves_absence_approval_user_idToauth_user auth_user?          @relation("leaves_absence_approval_user_idToauth_user", fields: [approval_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "leaves_absence_approval_user_id_8deb99d1_fk_auth_user_id")
+  auth_user_leaves_absence_user_idToauth_user          auth_user           @relation("leaves_absence_user_idToauth_user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "leaves_absence_user_id_19c1ac34_fk_auth_user_id")
+
+  @@index([absence_type_id], map: "leaves_absence_absence_type_id_bbeeaf77")
+  @@index([approval_user_id], map: "leaves_absence_approval_user_id_8deb99d1")
+  @@index([user_id], map: "leaves_absence_user_id_19c1ac34")
+}
+
+model leaves_absencetype {
+  id             BigInt           @id @default(autoincrement())
+  description    String           @db.VarChar(255)
+  leaves_absence leaves_absence[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model leaves_leave {
+  id                                                 BigInt           @id @default(autoincrement())
+  start_date                                         DateTime         @db.Date
+  end_date                                           DateTime         @db.Date
+  approved                                           String           @db.VarChar(10)
+  address                                            String?          @db.VarChar(255)
+  observation                                        String?          @db.VarChar(255)
+  added                                              DateTime         @db.Date
+  author_id                                          Int
+  leave_type_id                                      BigInt
+  user_id                                            Int
+  approval_date                                      DateTime?        @db.Date
+  approval_user_id                                   Int?
+  attachement                                        String?          @db.VarChar(100)
+  auth_user_leaves_leave_approval_user_idToauth_user auth_user?       @relation("leaves_leave_approval_user_idToauth_user", fields: [approval_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "leaves_leave_approval_user_id_3deb11ba_fk_auth_user_id")
+  auth_user_leaves_leave_author_idToauth_user        auth_user        @relation("leaves_leave_author_idToauth_user", fields: [author_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "leaves_leave_author_id_5437296f_fk_auth_user_id")
+  leaves_leavetype                                   leaves_leavetype @relation(fields: [leave_type_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "leaves_leave_leave_type_id_6f5b6968_fk_leaves_leavetype_id")
+  auth_user_leaves_leave_user_idToauth_user          auth_user        @relation("leaves_leave_user_idToauth_user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "leaves_leave_user_id_b05669bc_fk_auth_user_id")
+
+  @@index([approval_user_id], map: "leaves_leave_approval_user_id_3deb11ba")
+  @@index([author_id], map: "leaves_leave_author_id_5437296f")
+  @@index([leave_type_id], map: "leaves_leave_leave_type_id_6f5b6968")
+  @@index([user_id], map: "leaves_leave_user_id_b05669bc")
+}
+
+model leaves_leavetype {
+  id           BigInt         @id @default(autoincrement())
+  description  String         @db.VarChar(255)
+  leaves_leave leaves_leave[]
+}
+
+model leaves_occasion {
+  id            BigInt   @id @default(autoincrement())
+  name          String   @db.VarChar(255)
+  name_arabe    String   @db.VarChar(255)
+  occasion_type String   @db.VarChar(10)
+  date          DateTime @db.Date
+  video         String?  @db.VarChar(100)
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model medecins_medecin {
+  id                                                      Int                                    @id @default(autoincrement())
+  nom                                                     String                                 @db.VarChar(255)
+  specialite                                              String                                 @db.VarChar(15)
+  telephone                                               String?                                @db.VarChar(300)
+  adresse                                                 String?                                @db.VarChar(255)
+  commune_id                                              Int
+  classification                                          String                                 @db.VarChar(15)
+  email                                                   String?                                @db.VarChar(50)
+  flag                                                    Boolean
+  updatable                                               Boolean
+  contact                                                 String?                                @db.VarChar(255)
+  lat                                                     String?                                @db.VarChar(255)
+  lon                                                     String?                                @db.VarChar(255)
+  note                                                    String?                                @db.VarChar(255)
+  specialite_fk_id                                        Int?
+  blocked                                                 Boolean
+  added                                                   DateTime                               @db.Date
+  wilaya_id                                               Int?
+  uploaded_from_excel                                     Boolean
+  deals_deal_medecin                                      deals_deal_medecin[]
+  regions_commune                                         regions_commune                        @relation(fields: [commune_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecin_commune_id_2d3cce24_fk_regions_commune_id")
+  medecins_medecinspecialite                              medecins_medecinspecialite?            @relation(fields: [specialite_fk_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecin_specialite_fk_id_01f64b47_fk_medecins_")
+  regions_wilaya                                          regions_wilaya?                        @relation(fields: [wilaya_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecin_wilaya_id_b3e083ce_fk_regions_wilaya_id")
+  medecins_medecin_produit_rentabilite                    medecins_medecin_produit_rentabilite[]
+  medecins_medecin_users                                  medecins_medecin_users[]
+  medecins_medecinmodificationhistory                     medecins_medecinmodificationhistory[]
+  orders_order_orders_order_gros_idTomedecins_medecin     orders_order[]                         @relation("orders_order_gros_idTomedecins_medecin")
+  orders_order_orders_order_pharmacy_idTomedecins_medecin orders_order[]                         @relation("orders_order_pharmacy_idTomedecins_medecin")
+  plans_plan_clients                                      plans_plan_clients[]
+  produits_produitvisite                                  produits_produitvisite[]
+  rapports_visite                                         rapports_visite[]
+  versement_creanceclient                                 versement_creanceclient[]
+
+  @@index([classification], map: "medecins_medecin_classification_8383f09b")
+  @@index([classification], map: "medecins_medecin_classification_8383f09b_like")
+  @@index([commune_id], map: "medecins_medecin_commune_id_2d3cce24")
+  @@index([nom], map: "medecins_medecin_nom_f0a35023")
+  @@index([nom], map: "medecins_medecin_nom_f0a35023_like")
+  @@index([specialite], map: "medecins_medecin_specialite_08685c88")
+  @@index([specialite], map: "medecins_medecin_specialite_08685c88_like")
+  @@index([specialite_fk_id], map: "medecins_medecin_specialite_fk_id_01f64b47")
+  @@index([wilaya_id], map: "medecins_medecin_wilaya_id_b3e083ce")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model medecins_medecin_users {
+  id               Int              @id @default(autoincrement())
+  medecin_id       Int
+  user_id          Int
+  medecins_medecin medecins_medecin @relation(fields: [medecin_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecin_use_medecin_id_64b01966_fk_medecins_")
+  auth_user        auth_user        @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecin_users_user_id_04af2bb8_fk_auth_user_id")
+
+  @@unique([medecin_id, user_id], map: "medecins_medecin_users_medecin_id_user_id_046f2fbd_uniq")
+  @@index([medecin_id], map: "medecins_medecin_users_medecin_id_64b01966")
+  @@index([user_id], map: "medecins_medecin_users_user_id_04af2bb8")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model medecins_medecinmodificationhistory {
+  id                                               Int                                                @id @default(autoincrement())
+  action                                           String                                             @db.VarChar(255)
+  timestamp                                        DateTime                                           @db.Timestamptz(6)
+  medecin_id                                       Int
+  user_id                                          Int
+  medecins_medecin                                 medecins_medecin                                   @relation(fields: [medecin_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecinmodi_medecin_id_2d083c09_fk_medecins_")
+  auth_user                                        auth_user                                          @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecinmodi_user_id_ee8e3ebe_fk_auth_user")
+  medecins_medecinmodificationhistory_users_after  medecins_medecinmodificationhistory_users_after[]
+  medecins_medecinmodificationhistory_users_before medecins_medecinmodificationhistory_users_before[]
+
+  @@index([medecin_id], map: "medecins_medecinmodificationhistory_medecin_id_2d083c09")
+  @@index([user_id], map: "medecins_medecinmodificationhistory_user_id_ee8e3ebe")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model medecins_medecinmodificationhistory_users_after {
+  id                                  Int                                 @id @default(autoincrement())
+  medecinmodificationhistory_id       Int
+  user_id                             Int
+  medecins_medecinmodificationhistory medecins_medecinmodificationhistory @relation(fields: [medecinmodificationhistory_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecinmodi_medecinmodificationh_7431cfc7_fk_medecins_")
+  auth_user                           auth_user                           @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecinmodi_user_id_dbbc56f7_fk_auth_user")
+
+  @@unique([medecinmodificationhistory_id, user_id], map: "medecins_medecinmodifica_medecinmodificationhisto_9d23440d_uniq")
+  @@index([medecinmodificationhistory_id], map: "medecins_medecinmodificati_medecinmodificationhistory_7431cfc7")
+  @@index([user_id], map: "medecins_medecinmodificati_user_id_dbbc56f7")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model medecins_medecinmodificationhistory_users_before {
+  id                                  Int                                 @id @default(autoincrement())
+  medecinmodificationhistory_id       Int
+  user_id                             Int
+  medecins_medecinmodificationhistory medecins_medecinmodificationhistory @relation(fields: [medecinmodificationhistory_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecinmodi_medecinmodificationh_b6ff973f_fk_medecins_")
+  auth_user                           auth_user                           @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecinmodi_user_id_820ad91f_fk_auth_user")
+
+  @@unique([medecinmodificationhistory_id, user_id], map: "medecins_medecinmodifica_medecinmodificationhisto_df5088a7_uniq")
+  @@index([medecinmodificationhistory_id], map: "medecins_medecinmodificati_medecinmodificationhistory_b6ff973f")
+  @@index([user_id], map: "medecins_medecinmodificati_user_id_820ad91f")
+}
+
+model medecins_medecinspecialite {
+  id               Int                @id @default(autoincrement())
+  description      String             @unique @db.VarChar(255)
+  ismedical        Boolean
+  medecins_medecin medecins_medecin[]
+
+  @@index([description], map: "medecins_medecinspecialite_description_05f1cee8_like")
+}
+
+model meet_meet {
+  id             BigInt           @id @default(autoincrement())
+  added          DateTime         @db.Date
+  date_meet      DateTime         @db.Date
+  link           String?          @db.VarChar(500)
+  note           String?          @db.VarChar(500)
+  heure_debut    DateTime         @db.Time(6)
+  heure_fin      DateTime         @db.Time(6)
+  title          String?          @db.VarChar(500)
+  meet_meet_user meet_meet_user[]
+
+  @@index([added], map: "meet_meet_added_da804655")
+  @@index([date_meet], map: "meet_meet_date_meet_21fc4a38")
+  @@index([heure_debut], map: "meet_meet_heure_debut_92843e50")
+  @@index([heure_fin], map: "meet_meet_heure_fin_b42df6b3")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model meet_meet_user {
+  id        Int       @id @default(autoincrement())
+  meet_id   BigInt
+  user_id   Int
+  meet_meet meet_meet @relation(fields: [meet_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "meet_meet_user_meet_id_c3c9d0d9_fk_meet_meet_id")
+  auth_user auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "meet_meet_user_user_id_03357d48_fk_auth_user_id")
+
+  @@unique([meet_id, user_id], map: "meet_meet_user_meet_id_user_id_94c72534_uniq")
+  @@index([meet_id], map: "meet_meet_user_meet_id_c3c9d0d9")
+  @@index([user_id], map: "meet_meet_user_user_id_03357d48")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model monthly_evaluations_commercial_monthly_evaluation {
+  id                        BigInt    @id @default(autoincrement())
+  added                     DateTime  @db.Date
+  sup_evaluation            Boolean
+  user_sup_evaluation       Boolean
+  user_direction_evaluation Boolean
+  own_perc                  String?   @db.VarChar(200)
+  q1                        Int?
+  q2                        String?
+  q3                        String?
+  q4                        String?
+  q5                        String?
+  q6                        String?
+  q7                        String?
+  q8                        String?
+  q9                        String?
+  q10                       String?
+  updatable                 Boolean
+  user_id                   Int
+  auth_user                 auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "monthly_evaluations__user_id_24f2d9f3_fk_auth_user")
+
+  @@index([added], map: "monthly_evaluations_commer_added_c789c8a0")
+  @@index([user_id], map: "monthly_evaluations_commer_user_id_24f2d9f3")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model monthly_evaluations_directionevaluationtosup {
+  id                     BigInt    @id @default(autoincrement())
+  added                  DateTime  @db.Date
+  direction_evaluate_sup Boolean
+  q1                     String?
+  user_id                Int
+  updatable              Boolean
+  auth_user              auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "monthly_evaluations__user_id_7326dd33_fk_auth_user")
+
+  @@index([added], map: "monthly_evaluations_directionevaluationtosup_added_dba73720")
+  @@index([user_id], map: "monthly_evaluations_directionevaluationtosup_user_id_7326dd33")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model monthly_evaluations_directiontodelegateevaluation {
+  id          BigInt    @id @default(autoincrement())
+  added       DateTime  @db.Date
+  q1          String?   @db.VarChar(20)
+  explication String?   @db.VarChar(1000)
+  user_id     Int
+  updatable   Boolean
+  auth_user   auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "monthly_evaluations__user_id_92d24f83_fk_auth_user")
+
+  @@index([added], map: "monthly_evaluations_direct_added_0750abfd")
+  @@index([user_id], map: "monthly_evaluations_direct_user_id_92d24f83")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model monthly_evaluations_monthly_evaluation {
+  id                        BigInt    @id @default(autoincrement())
+  added                     DateTime  @db.Date
+  q1                        Int?
+  user_id                   Int
+  q10                       String?
+  q3                        String?
+  q4                        String?
+  q5                        String?
+  q6                        String?
+  q7                        String?
+  q8                        String?
+  q9                        String?
+  q2                        String?
+  q11                       String?
+  q12                       String?
+  q13                       String?
+  q14                       String?
+  q15                       String?
+  sup_evaluation            Boolean
+  user_sup_evaluation       Boolean
+  user_direction_evaluation Boolean
+  updatable                 Boolean
+  own_perc                  String?   @db.VarChar(200)
+  auth_user                 auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "monthly_evaluations__user_id_ca9048bc_fk_auth_user")
+
+  @@index([added], map: "monthly_evaluations_monthly_evaluation_added_6f9d88ca")
+  @@index([user_id], map: "monthly_evaluations_monthly_evaluation_user_id_ca9048bc")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model monthly_evaluations_supevaluation {
+  id             BigInt    @id @default(autoincrement())
+  added          DateTime  @db.Date
+  note           String?   @db.VarChar(200)
+  perc           String?   @db.VarChar(200)
+  q1             Boolean
+  q2             Boolean
+  q3             Boolean
+  q4             Boolean
+  q5             Boolean
+  q6             Boolean
+  q7             Boolean
+  q8             Boolean
+  q9             Boolean
+  q10            Boolean
+  q11            Boolean
+  q12            Boolean
+  q13            Boolean
+  q14            Boolean
+  q15            Boolean
+  q16            Boolean
+  q17            Boolean
+  q18            Boolean
+  q19            Boolean
+  q20            Boolean
+  q21            Boolean
+  q22            Boolean
+  q23            Boolean
+  q24            Boolean
+  q25            Boolean
+  q26            Boolean
+  q27            Boolean
+  q28            Boolean
+  q29            Boolean
+  q30            Boolean
+  user_id        Int
+  updatable      Boolean
+  probs          String?   @db.VarChar(2000)
+  responses_okay String?   @db.VarChar(20)
+  auth_user      auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "monthly_evaluations__user_id_1a605174_fk_auth_user")
+
+  @@index([added], map: "monthly_evaluations_supevaluation_added_368193ab")
+  @@index([user_id], map: "monthly_evaluations_supevaluation_user_id_1a605174")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model monthly_evaluations_supevaluationtodirection {
+  id                     BigInt    @id @default(autoincrement())
+  added                  DateTime  @db.Date
+  q1                     String?
+  user_id                Int
+  direction_evaluate_sup Boolean
+  sup_evaluate_direction Boolean
+  updatable              Boolean
+  auth_user              auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "monthly_evaluations__user_id_a7d4904d_fk_auth_user")
+
+  @@index([added], map: "monthly_evaluations_supevaluationtodirection_added_6cf14ae7")
+  @@index([user_id], map: "monthly_evaluations_supevaluationtodirection_user_id_a7d4904d")
+}
+
+model notifications_notification {
+  id                               BigInt                             @id @default(autoincrement())
+  title                            String                             @db.VarChar(255)
+  description                      String
+  data                             Json?
+  added                            DateTime                           @db.Timestamptz(6)
+  notifications_notification_users notifications_notification_users[]
+  notifications_usernotification   notifications_usernotification[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model notifications_notification_users {
+  id                         Int                        @id @default(autoincrement())
+  notification_id            BigInt
+  user_id                    Int
+  notifications_notification notifications_notification @relation(fields: [notification_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "notifications_notifi_notification_id_8c41a269_fk_notificat")
+  auth_user                  auth_user                  @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "notifications_notifi_user_id_be1f7c0f_fk_auth_user")
+
+  @@unique([notification_id, user_id], map: "notifications_notificati_notification_id_user_id_e73303f2_uniq")
+  @@index([notification_id], map: "notifications_notification_users_notification_id_8c41a269")
+  @@index([user_id], map: "notifications_notification_users_user_id_be1f7c0f")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model notifications_usernotification {
+  id                         BigInt                     @id @default(autoincrement())
+  read                       Boolean
+  read_at                    DateTime?                  @db.Timestamptz(6)
+  notification_id            BigInt
+  user_id                    Int
+  notifications_notification notifications_notification @relation(fields: [notification_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "notifications_userno_notification_id_4e79aa58_fk_notificat")
+  auth_user                  auth_user                  @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "notifications_usernotification_user_id_4a7803df_fk_auth_user_id")
+
+  @@index([notification_id], map: "notifications_usernotification_notification_id_4e79aa58")
+  @@index([user_id], map: "notifications_usernotification_user_id_4a7803df")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model orders_exitorder {
+  id                                                      Int                    @id @default(autoincrement())
+  added                                                   DateTime               @db.Timestamptz(6)
+  observation                                             String
+  user_id                                                 Int
+  status                                                  String                 @db.VarChar(20)
+  brochure                                                Boolean
+  depot                                                   String                 @db.VarChar(20)
+  done_date                                               DateTime?              @db.Date
+  validation_date                                         DateTime?              @db.Date
+  user_confirmed_id                                       Int?
+  auth_user_orders_exitorder_user_confirmed_idToauth_user auth_user?             @relation("orders_exitorder_user_confirmed_idToauth_user", fields: [user_confirmed_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_exitorder_user_confirmed_id_10dc3a94_fk_auth_user_id")
+  auth_user_orders_exitorder_user_idToauth_user           auth_user              @relation("orders_exitorder_user_idToauth_user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_exitorder_user_id_14224dfc_fk_auth_user_id")
+  orders_exitorderitem                                    orders_exitorderitem[]
+
+  @@index([user_confirmed_id], map: "orders_exitorder_user_confirmed_id_10dc3a94")
+  @@index([user_id], map: "orders_exitorder_user_id_14224dfc")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model orders_exitorderitem {
+  id               Int              @id @default(autoincrement())
+  qtt              Int
+  order_id         Int
+  produit_id       Int
+  orders_exitorder orders_exitorder @relation(fields: [order_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_exitorderitem_order_id_6c1d5eba_fk_orders_exitorder_id")
+  produits_produit produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_exitorderitem_produit_id_54fc4f98_fk_produits_produit_id")
+
+  @@index([order_id], map: "orders_exitorderitem_order_id_6c1d5eba")
+  @@index([produit_id], map: "orders_exitorderitem_produit_id_54fc4f98")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model orders_order {
+  id                                                          Int                @id @default(autoincrement())
+  added                                                       DateTime           @db.Timestamptz(6)
+  observation                                                 String
+  user_id                                                     Int
+  status                                                      String             @db.VarChar(20)
+  done_date                                                   DateTime?          @db.Date
+  validation_date                                             DateTime?          @db.Date
+  flag                                                        Boolean
+  infos                                                       String?            @db.VarChar(255)
+  tracking                                                    Json
+  gros_id                                                     Int?
+  pharmacy_id                                                 Int?
+  super_gros_id                                               BigInt?
+  bl                                                          String?            @db.VarChar(255)
+  from_company                                                Boolean
+  image                                                       String?            @db.VarChar(100)
+  touser_id                                                   Int?
+  transfer_date                                               DateTime?          @db.Date
+  attente                                                     Boolean
+  cause                                                       String?
+  medecins_medecin_orders_order_gros_idTomedecins_medecin     medecins_medecin?  @relation("orders_order_gros_idTomedecins_medecin", fields: [gros_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_order_gros_id_9e796654_fk_medecins_medecin_id")
+  medecins_medecin_orders_order_pharmacy_idTomedecins_medecin medecins_medecin?  @relation("orders_order_pharmacy_idTomedecins_medecin", fields: [pharmacy_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_order_pharmacy_id_586834f8_fk_medecins_medecin_id")
+  clients_client                                              clients_client?    @relation(fields: [super_gros_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_order_super_gros_id_9dad0ae7_fk_clients_client_id")
+  auth_user_orders_order_touser_idToauth_user                 auth_user?         @relation("orders_order_touser_idToauth_user", fields: [touser_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_order_touser_id_8692d35e_fk_auth_user_id")
+  auth_user_orders_order_user_idToauth_user                   auth_user          @relation("orders_order_user_idToauth_user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_order_user_id_e9b59eb1_fk_auth_user_id")
+  orders_orderitem                                            orders_orderitem[]
+
+  @@index([gros_id], map: "orders_order_gros_id_9e796654")
+  @@index([pharmacy_id], map: "orders_order_pharmacy_id_586834f8")
+  @@index([super_gros_id], map: "orders_order_super_gros_id_9dad0ae7")
+  @@index([touser_id], map: "orders_order_touser_id_8692d35e")
+  @@index([user_id], map: "orders_order_user_id_e9b59eb1")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model orders_orderitem {
+  id               Int              @id @default(autoincrement())
+  qtt              Int
+  order_id         Int
+  produit_id       Int
+  orders_order     orders_order     @relation(fields: [order_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_orderitem_order_id_fe61a34d_fk_orders_order_id")
+  produits_produit produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "orders_orderitem_produit_id_e36f4bfe_fk_produits_produit_id")
+
+  @@index([order_id], map: "orders_orderitem_order_id_fe61a34d")
+  @@index([produit_id], map: "orders_orderitem_produit_id_e36f4bfe")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model plans_plan {
+  id                                                         BigInt                @id @default(autoincrement())
+  valid_clients                                              Boolean
+  user_id                                                    Int
+  day                                                        DateTime              @db.Date
+  valid_commune                                              Boolean
+  updatable                                                  Boolean
+  isfree                                                     Boolean
+  valid_tasks                                                Boolean
+  client_validation_date                                     DateTime?             @db.Timestamptz(6)
+  commune_validation_date                                    DateTime?             @db.Timestamptz(6)
+  tasks_validation_date                                      DateTime?             @db.Timestamptz(6)
+  client_validation_user_id                                  Int?
+  commune_validation_user_id                                 Int?
+  tasks_validation_user_id                                   Int?
+  client_request_date                                        DateTime?             @db.Timestamptz(6)
+  commune_request_date                                       DateTime?             @db.Timestamptz(6)
+  tasks_request_date                                         DateTime?             @db.Timestamptz(6)
+  auth_user_plans_plan_client_validation_user_idToauth_user  auth_user?            @relation("plans_plan_client_validation_user_idToauth_user", fields: [client_validation_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plan_client_validation_user_id_1bcd6e21_fk_auth_user_id")
+  auth_user_plans_plan_commune_validation_user_idToauth_user auth_user?            @relation("plans_plan_commune_validation_user_idToauth_user", fields: [commune_validation_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plan_commune_validation_user_id_ff33bb0b_fk_auth_user_id")
+  auth_user_plans_plan_tasks_validation_user_idToauth_user   auth_user?            @relation("plans_plan_tasks_validation_user_idToauth_user", fields: [tasks_validation_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plan_tasks_validation_user_id_cf82e243_fk_auth_user_id")
+  auth_user_plans_plan_user_idToauth_user                    auth_user             @relation("plans_plan_user_idToauth_user", fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plan_user_id_59ffc911_fk_auth_user_id")
+  plans_plan_clients                                         plans_plan_clients[]
+  plans_plan_communes                                        plans_plan_communes[]
+  plans_plancomment                                          plans_plancomment[]
+  plans_plantask                                             plans_plantask[]
+
+  @@unique([day, user_id], map: "plans_plan_day_user_id_df53c380_uniq")
+  @@index([client_validation_user_id], map: "plans_plan_client_validation_user_id_1bcd6e21")
+  @@index([commune_validation_user_id], map: "plans_plan_commune_validation_user_id_ff33bb0b")
+  @@index([tasks_validation_user_id], map: "plans_plan_tasks_validation_user_id_cf82e243")
+  @@index([user_id], map: "plans_plan_user_id_59ffc911")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model plans_plan_clients {
+  id               Int              @id @default(autoincrement())
+  plan_id          BigInt
+  medecin_id       Int
+  medecins_medecin medecins_medecin @relation(fields: [medecin_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plan_clients_medecin_id_5abb96fe_fk_medecins_medecin_id")
+  plans_plan       plans_plan       @relation(fields: [plan_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plan_clients_plan_id_fc08e71e_fk_plans_plan_id")
+
+  @@unique([plan_id, medecin_id], map: "plans_plan_clients_plan_id_medecin_id_5b0cd8cf_uniq")
+  @@index([medecin_id], map: "plans_plan_clients_medecin_id_5abb96fe")
+  @@index([plan_id], map: "plans_plan_clients_plan_id_fc08e71e")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model plans_plan_communes {
+  id              Int             @id @default(autoincrement())
+  plan_id         BigInt
+  commune_id      Int
+  regions_commune regions_commune @relation(fields: [commune_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plan_communes_commune_id_a77cc1c9_fk_regions_commune_id")
+  plans_plan      plans_plan      @relation(fields: [plan_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plan_communes_plan_id_ae5138f7_fk_plans_plan_id")
+
+  @@unique([plan_id, commune_id], map: "plans_plan_communes_plan_id_commune_id_cd9d9f60_uniq")
+  @@index([commune_id], map: "plans_plan_communes_commune_id_a77cc1c9")
+  @@index([plan_id], map: "plans_plan_communes_plan_id_ae5138f7")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model plans_plancomment {
+  id         BigInt     @id @default(autoincrement())
+  comment    String
+  plan_id    BigInt
+  user_id    Int
+  added      DateTime   @db.Timestamptz(6)
+  plans_plan plans_plan @relation(fields: [plan_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plancomment_plan_id_c5fe3c67_fk_plans_plan_id")
+  auth_user  auth_user  @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plancomment_user_id_dd8323b6_fk_auth_user_id")
+
+  @@index([plan_id], map: "plans_plancomment_plan_id_c5fe3c67")
+  @@index([user_id], map: "plans_plancomment_user_id_dd8323b6")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model plans_plantask {
+  id                BigInt     @id @default(autoincrement())
+  added             DateTime   @db.Timestamptz(6)
+  task              String
+  plan_id           BigInt
+  order             Int?
+  completed         Boolean
+  is_transferred    Boolean
+  transferred_at    DateTime?  @db.Timestamptz(6)
+  transferred_by_id Int?
+  plans_plan        plans_plan @relation(fields: [plan_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plantask_plan_id_69cec88a_fk_plans_plan_id")
+  auth_user         auth_user? @relation(fields: [transferred_by_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "plans_plantask_transferred_by_id_c5584a91_fk_auth_user_id")
+
+  @@unique([plan_id, order], map: "plans_plantask_plan_id_order_93b1131c_uniq")
+  @@index([plan_id], map: "plans_plantask_plan_id_69cec88a")
+  @@index([transferred_by_id], map: "plans_plantask_transferred_by_id_c5584a91")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model production_entree {
+  id                             BigInt                           @id @default(autoincrement())
+  added                          DateTime                         @db.Timestamptz(6)
+  number                         Int
+  e_type                         String                           @db.VarChar(20)
+  subtype                        String                           @db.VarChar(20)
+  quantity                       Int
+  unite                          String                           @db.VarChar(10)
+  price                          Decimal                          @db.Decimal(10, 2)
+  devise                         String                           @db.VarChar(3)
+  attachement                    String?                          @db.VarChar(100)
+  fournisseur_id                 BigInt
+  produit_id                     Int
+  user_id                        Int
+  qc_approval                    Boolean
+  expiry_date                    DateTime                         @db.Date
+  manifacture_date               DateTime                         @db.Date
+  lot                            Int
+  main_quantity                  Int?
+  ingredient_name                String?                          @db.VarChar(200)
+  fournisseurs_fournisseur       fournisseurs_fournisseur         @relation(fields: [fournisseur_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_entree_fournisseur_id_fe33abf6_fk_fournisse")
+  produits_produit               produits_produit                 @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_entree_produit_id_359f0d73_fk_produits_produit_id")
+  auth_user                      auth_user                        @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_entree_user_id_d31c02b3_fk_auth_user_id")
+  production_itemorderproduction production_itemorderproduction[]
+  production_retour              production_retour[]
+  production_sortie              production_sortie[]
+
+  @@index([fournisseur_id], map: "production_entree_fournisseur_id_fe33abf6")
+  @@index([produit_id], map: "production_entree_produit_id_359f0d73")
+  @@index([user_id], map: "production_entree_user_id_d31c02b3")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model production_itemorderproduction {
+  id                                       BigInt                                     @id @default(autoincrement())
+  item                                     String                                     @db.VarChar(255)
+  qtt                                      Decimal                                    @db.Decimal(10, 2)
+  order_production_id                      BigInt
+  qtt_from_stock_to_weight                 Decimal?                                   @db.Decimal(10, 2)
+  qtt_from_weight_to_stock                 Decimal?                                   @db.Decimal(10, 2)
+  entree_id                                BigInt?
+  unite                                    String                                     @db.VarChar(10)
+  location                                 String                                     @db.VarChar(20)
+  production_entree                        production_entree?                         @relation(fields: [entree_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_itemorder_entree_id_c1f7cc79_fk_productio")
+  production_orderproduction               production_orderproduction                 @relation(fields: [order_production_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_itemorder_order_production_id_2389ba35_fk_productio")
+  production_itemorderproductionbash       production_itemorderproductionbash[]
+  production_itemorderproductiontransfered production_itemorderproductiontransfered[]
+
+  @@index([entree_id], map: "production_itemorderproduction_entree_id_c1f7cc79")
+  @@index([order_production_id], map: "production_itemorderproduction_order_production_id_2389ba35")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model production_itemorderproductionbash {
+  id                             BigInt                         @id @default(autoincrement())
+  qtt                            Decimal                        @db.Decimal(10, 2)
+  location                       String                         @db.VarChar(20)
+  added                          DateTime                       @db.Timestamptz(6)
+  item_order_production_id       BigInt
+  ref                            String                         @db.VarChar(50)
+  production_itemorderproduction production_itemorderproduction @relation(fields: [item_order_production_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_itemorder_item_order_productio_fb6982b2_fk_productio")
+
+  @@index([item_order_production_id], map: "production_itemorderproduc_item_order_production_id_fb6982b2")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model production_itemorderproductiontransfered {
+  id                             BigInt                         @id @default(autoincrement())
+  qtt                            Decimal                        @db.Decimal(10, 2)
+  location                       String                         @db.VarChar(20)
+  item_id                        BigInt
+  added                          DateTime                       @db.Timestamptz(6)
+  user_id                        Int?
+  unite                          String                         @db.VarChar(10)
+  production_itemorderproduction production_itemorderproduction @relation(fields: [item_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_itemorder_item_id_018bef53_fk_productio")
+  auth_user                      auth_user?                     @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_itemorder_user_id_9388efbd_fk_auth_user")
+
+  @@index([item_id], map: "production_itemorderproductiontransfered_item_id_018bef53")
+  @@index([user_id], map: "production_itemorderproductiontransfered_user_id_9388efbd")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model production_orderproduction {
+  id                             BigInt                           @id @default(autoincrement())
+  added                          DateTime                         @db.Timestamptz(6)
+  batch_number                   Int
+  process_type                   String                           @db.VarChar(50)
+  produit_id                     Int
+  user_id                        Int
+  location                       String                           @db.VarChar(20)
+  status                         String                           @db.VarChar(20)
+  transfered_from_stock          Boolean
+  returned_from_weight           Boolean
+  code                           String?                          @db.VarChar(40)
+  production_itemorderproduction production_itemorderproduction[]
+  produits_produit               produits_produit                 @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_orderprod_produit_id_d49a86d0_fk_produits_")
+  auth_user                      auth_user                        @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_orderproduction_user_id_8258abf2_fk_auth_user_id")
+
+  @@index([produit_id], map: "production_orderproduction_produit_id_d49a86d0")
+  @@index([user_id], map: "production_orderproduction_user_id_8258abf2")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model production_retour {
+  id                       BigInt                   @id @default(autoincrement())
+  added                    DateTime                 @db.Timestamptz(6)
+  number                   Int
+  e_type                   String                   @db.VarChar(20)
+  subtype                  String                   @db.VarChar(20)
+  quantity                 Int
+  unite                    String                   @db.VarChar(10)
+  price                    Decimal                  @db.Decimal(10, 2)
+  devise                   String                   @db.VarChar(3)
+  qc_approval              Boolean
+  attachement              String?                  @db.VarChar(100)
+  entree_id                BigInt
+  fournisseur_id           BigInt
+  produit_id               Int
+  user_id                  Int
+  production_entree        production_entree        @relation(fields: [entree_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_retour_entree_id_ab672b12_fk_production_entree_id")
+  fournisseurs_fournisseur fournisseurs_fournisseur @relation(fields: [fournisseur_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_retour_fournisseur_id_cc071088_fk_fournisse")
+  produits_produit         produits_produit         @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_retour_produit_id_36e4d54d_fk_produits_produit_id")
+  auth_user                auth_user                @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_retour_user_id_fae44f8a_fk_auth_user_id")
+
+  @@index([entree_id], map: "production_retour_entree_id_ab672b12")
+  @@index([fournisseur_id], map: "production_retour_fournisseur_id_cc071088")
+  @@index([produit_id], map: "production_retour_produit_id_36e4d54d")
+  @@index([user_id], map: "production_retour_user_id_fae44f8a")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model production_sortie {
+  id                       BigInt                   @id @default(autoincrement())
+  added                    DateTime                 @db.Timestamptz(6)
+  number                   Int
+  e_type                   String                   @db.VarChar(20)
+  subtype                  String                   @db.VarChar(20)
+  quantity                 Int
+  unite                    String                   @db.VarChar(10)
+  price                    Decimal                  @db.Decimal(10, 2)
+  devise                   String                   @db.VarChar(3)
+  qc_approval              Boolean
+  attachement              String?                  @db.VarChar(100)
+  fournisseur_id           BigInt
+  produit_id               Int
+  user_id                  Int
+  entree_id                BigInt
+  production_entree        production_entree        @relation(fields: [entree_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_sortie_entree_id_b56b1d3d_fk_production_entree_id")
+  fournisseurs_fournisseur fournisseurs_fournisseur @relation(fields: [fournisseur_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_sortie_fournisseur_id_d5e87a23_fk_fournisse")
+  produits_produit         produits_produit         @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_sortie_produit_id_45dae6d5_fk_produits_produit_id")
+  auth_user                auth_user                @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "production_sortie_user_id_054f5e80_fk_auth_user_id")
+
+  @@index([entree_id], map: "production_sortie_entree_id_b56b1d3d")
+  @@index([fournisseur_id], map: "production_sortie_fournisseur_id_d5e87a23")
+  @@index([produit_id], map: "production_sortie_produit_id_45dae6d5")
+  @@index([user_id], map: "production_sortie_user_id_054f5e80")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model produits_productactiveingerients {
+  id               Int              @id @default(autoincrement())
+  ingredient       String?          @db.VarChar(300)
+  produit_id       Int
+  quantity         Float?
+  unit             String?          @db.VarChar(100)
+  convert          Float?
+  quantity_mg      Float?
+  produits_produit produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_productacti_produit_id_8da863a6_fk_produits_")
+
+  @@index([produit_id], map: "produits_productactiveingerients_product_id_8315c691")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model produits_productcompany {
+  id               Int               @id @default(autoincrement())
+  family           String            @db.VarChar(100)
+  product_id       Int?
+  produits_produit produits_produit? @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_productcomp_product_id_5c177607_fk_produits_")
+
+  @@index([product_id], map: "produits_productcompany_product_id_5c177607")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model produits_productfile {
+  id               Int              @id @default(autoincrement())
+  fil              String?          @db.VarChar(255)
+  name             String           @db.VarChar(255)
+  file_type        String           @db.VarChar(255)
+  produit_id       Int
+  produits_produit produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_productfile_produit_id_f7ab69ce_fk_produits_produit_id")
+
+  @@index([produit_id], map: "produits_productfile_produit_id_f7ab69ce")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model produits_productinactiveingredients {
+  id               Int              @id @default(autoincrement())
+  ingredient       String?          @db.VarChar(100)
+  quantity         Float?
+  produit_id       Int
+  unit             String?          @db.VarChar(100)
+  e_num            String?          @db.VarChar(100)
+  coating_material Boolean
+  produits_produit produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_productinac_produit_id_3fcb2dfa_fk_produits_")
+
+  @@index([produit_id], map: "produits_productinactiveingredients_produit_id_3fcb2dfa")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model produits_productinformations {
+  id                       Int              @id @default(autoincrement())
+  product_name             String?          @db.VarChar(100)
+  code_reference           String?          @db.VarChar(100)
+  galenic_form             String?          @db.VarChar(100)
+  product_classification   String?          @db.VarChar(100)
+  presentation             String?          @db.VarChar(100)
+  weight                   String?          @db.VarChar(50)
+  product_id               Int
+  serving_size             String?          @db.VarChar(100)
+  description              String?          @db.VarChar(3000)
+  dosage_form              String?          @db.VarChar(3000)
+  producer                 String?          @db.VarChar(100)
+  product_identifier       String?          @db.VarChar(500)
+  suggested_use            String?          @db.VarChar(2000)
+  Tablet_size              String?          @db.VarChar(3000)
+  Tablet_weight            String?          @db.VarChar(3000)
+  price_bba                Float
+  with_inactive_ingredient Boolean
+  produits_produit         produits_produit @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_productinfo_product_id_6b6ed253_fk_produits_")
+
+  @@index([product_id], map: "produits_productinformations_product_id_6b6ed253")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model produits_productnote {
+  id               Int              @id @default(autoincrement())
+  note             String?
+  produit_id       Int
+  produits_produit produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_productnote_produit_id_d8d3539d_fk_produits_produit_id")
+
+  @@index([produit_id], map: "produits_productnote_produit_id_d8d3539d")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model produits_productproductionfullprocessstep {
+  id               Int              @id @default(autoincrement())
+  step_number      Int
+  step_name        String           @db.VarChar(50)
+  description      String?          @db.VarChar(2000)
+  produit_id       Int
+  produits_produit produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_productprod_produit_id_8c80fb2c_fk_produits_")
+
+  @@index([produit_id], map: "produits_productproductionfullprocessstep_produit_id_8c80fb2c")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model produits_productproductioninfos {
+  id                 Int              @id @default(autoincrement())
+  tablet_weight      String?          @db.VarChar(300)
+  tablet_per_blister String?          @db.VarChar(300)
+  blister_per_box    String?          @db.VarChar(300)
+  produit_id         Int
+  packaging_form     String           @db.VarChar(255)
+  batch_size         String?          @db.VarChar(20)
+  unit               String?          @db.VarChar(100)
+  produits_produit   produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_productprod_produit_id_7c03d600_fk_produits_")
+
+  @@index([produit_id], map: "produits_productproductioninfos_produit_id_7c03d600")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model produits_productproductionpremixstep {
+  id               Int              @id @default(autoincrement())
+  step_number      Int
+  step_name        String           @db.VarChar(50)
+  description      String?          @db.VarChar(2000)
+  produit_id       Int
+  produits_produit produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_productprod_produit_id_5cedf680_fk_produits_")
+
+  @@index([produit_id], map: "produits_productproductionpremixstep_produit_id_5cedf680")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model produits_produit {
+  id                                        Int                                         @id @default(autoincrement())
+  nom                                       String                                      @db.VarChar(255)
+  price                                     Float
+  fname                                     String?                                     @db.VarChar(255)
+  image                                     String?                                     @db.VarChar(100)
+  pdf                                       String?                                     @db.VarChar(255)
+  pdf_2                                     String?                                     @db.VarChar(255)
+  accounts_userproduct                      accounts_userproduct[]
+  clients_orderproduct                      clients_orderproduct[]
+  clients_ordersourceproduct                clients_ordersourceproduct[]
+  clients_usertargetmonthproduct            clients_usertargetmonthproduct[]
+  concurents_cproduct                       concurents_cproduct[]
+  deals_dealproduct                         deals_dealproduct[]
+  fournisseurs_item_product                 fournisseurs_item_product[]
+  medecins_medecin_produit_rentabilite      medecins_medecin_produit_rentabilite[]
+  orders_exitorderitem                      orders_exitorderitem[]
+  orders_orderitem                          orders_orderitem[]
+  production_entree                         production_entree[]
+  production_orderproduction                production_orderproduction[]
+  production_retour                         production_retour[]
+  production_sortie                         production_sortie[]
+  produits_productactiveingerients          produits_productactiveingerients[]
+  produits_productcompany                   produits_productcompany[]
+  produits_productfile                      produits_productfile[]
+  produits_productinactiveingredients       produits_productinactiveingredients[]
+  produits_productinformations              produits_productinformations[]
+  produits_productnote                      produits_productnote[]
+  produits_productproductionfullprocessstep produits_productproductionfullprocessstep[]
+  produits_productproductioninfos           produits_productproductioninfos[]
+  produits_productproductionpremixstep      produits_productproductionpremixstep[]
+  produits_produit_pays                     produits_produit_pays[]
+  produits_produitvisite                    produits_produitvisite[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model produits_produit_pays {
+  id               Int              @id @default(autoincrement())
+  produit_id       Int
+  pays_id          Int
+  produits_produit produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_produit_pay_produit_id_3bb6f089_fk_produits_")
+  regions_pays     regions_pays     @relation(fields: [pays_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_produit_pays_pays_id_c26a94e4_fk_regions_pays_id")
+
+  @@unique([produit_id, pays_id], map: "produits_produit_pays_produit_id_pays_id_7b94f8d5_uniq")
+  @@index([pays_id], map: "produits_produit_pays_pays_id_c26a94e4")
+  @@index([produit_id], map: "produits_produit_pays_produit_id_3bb6f089")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model produits_produitvisite {
+  id               Int               @id @default(autoincrement())
+  qtt              Int
+  produit_id       Int
+  visite_id        Int
+  medecin_id       Int?
+  prescription     Boolean
+  medecins_medecin medecins_medecin? @relation(fields: [medecin_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_produitvisi_medecin_id_aba93456_fk_medecins_")
+  produits_produit produits_produit  @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_produitvisi_produit_id_b3fedc73_fk_produits_")
+  rapports_visite  rapports_visite   @relation(fields: [visite_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "produits_produitvisite_visite_id_5e4c4598_fk_rapports_visite_id")
+
+  @@index([medecin_id], map: "produits_produitvisite_medecin_id_aba93456")
+  @@index([produit_id], map: "produits_produitvisite_produit_id_b3fedc73")
+  @@index([visite_id], map: "produits_produitvisite_visite_id_5e4c4598")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model rapports_anomalies {
+  id               Int               @id @default(autoincrement())
+  Anomalie         String?
+  image1           String?           @db.VarChar(100)
+  image2           String?           @db.VarChar(100)
+  image3           String?           @db.VarChar(100)
+  image4           String?           @db.VarChar(100)
+  rapport_id       Int?
+  added            DateTime          @db.Timestamptz(6)
+  user_id          Int?
+  date             DateTime?         @db.Timestamptz(6)
+  rapports_rapport rapports_rapport? @relation(fields: [rapport_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "rapports_anomalies_rapport_id_dae86d55_fk_rapports_rapport_id")
+  auth_user        auth_user?        @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "rapports_anomalies_user_id_142b2cab_fk_auth_user_id")
+
+  @@index([rapport_id], map: "rapports_anomalies_rapport_id_dae86d55")
+  @@index([user_id], map: "rapports_anomalies_user_id_142b2cab")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model rapports_comment {
+  id               Int              @id @default(autoincrement())
+  comment          String
+  rapport_id       Int
+  user_id          Int
+  added            DateTime         @db.Timestamptz(6)
+  rapports_rapport rapports_rapport @relation(fields: [rapport_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "rapports_comment_rapport_id_b5ad419e_fk_rapports_rapport_id")
+  auth_user        auth_user        @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "rapports_comment_user_id_1dfd90c5_fk_auth_user_id")
+
+  @@index([rapport_id], map: "rapports_comment_rapport_id_b5ad419e")
+  @@index([user_id], map: "rapports_comment_user_id_1dfd90c5")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model rapports_generatedpdf {
+  id         Int       @id @default(autoincrement())
+  title      String    @db.VarChar(255)
+  pdf_file   String    @db.VarChar(100)
+  created_at DateTime  @db.Timestamptz(6)
+  user_id    Int
+  auth_user  auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "rapports_generatedpdf_user_id_a7371371_fk_auth_user_id")
+
+  @@index([user_id], map: "rapports_generatedpdf_user_id_a7371371")
+}
+
+model rapports_qrcodemodel {
+  id         Int      @id @default(autoincrement())
+  identifier String   @unique @db.VarChar(8)
+  created_at DateTime @db.Timestamptz(6)
+
+  @@index([identifier], map: "rapports_qrcodemodel_identifier_e86ad699_like")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model rapports_rapport {
+  id                 Int                  @id @default(autoincrement())
+  added              DateTime             @db.Date
+  image              String               @db.VarChar(100)
+  can_update         Boolean
+  user_id            Int
+  image2             String?              @db.VarChar(100)
+  note               Int
+  observation        String?
+  rapports_anomalies rapports_anomalies[]
+  rapports_comment   rapports_comment[]
+  auth_user          auth_user            @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "rapports_rapport_user_id_76678e4b_fk_auth_user_id")
+  rapports_visite    rapports_visite[]
+
+  @@index([added], map: "rapports_rapport_added_333efa13")
+  @@index([note], map: "rapports_rapport_note_b0c61e85")
+  @@index([user_id], map: "rapports_rapport_user_id_76678e4b")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model rapports_visite {
+  id                     Int                      @id @default(autoincrement())
+  observation            String?
+  priority               Int
+  medecin_id             Int
+  rapport_id             Int
+  produits_produitvisite produits_produitvisite[]
+  medecins_medecin       medecins_medecin         @relation(fields: [medecin_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "rapports_visite_medecin_id_feea4f61_fk_medecins_medecin_id")
+  rapports_rapport       rapports_rapport         @relation(fields: [rapport_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "rapports_visite_rapport_id_69a8d641_fk_rapports_rapport_id")
+
+  @@index([medecin_id], map: "rapports_visite_medecin_id_feea4f61")
+  @@index([priority], map: "rapports_visite_priority_57837b59")
+  @@index([rapport_id], map: "rapports_visite_rapport_id_69a8d641")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model regions_commune {
+  id                   Int                    @id @default(autoincrement())
+  nom                  String                 @db.VarChar(255)
+  wilaya_id            Int
+  accounts_userprofile accounts_userprofile[]
+  medecins_medecin     medecins_medecin[]
+  plans_plan_communes  plans_plan_communes[]
+  regions_wilaya       regions_wilaya         @relation(fields: [wilaya_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "regions_commune_wilaya_id_f24f1c6e_fk_regions_wilaya_id")
+
+  @@index([wilaya_id], map: "regions_commune_wilaya_id_f24f1c6e")
+}
+
+model regions_pays {
+  id                    Int                     @id @default(autoincrement())
+  nom                   String                  @db.VarChar(255)
+  produits_produit_pays produits_produit_pays[]
+  regions_wilaya        regions_wilaya[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model regions_wilaya {
+  id                           Int                            @id @default(autoincrement())
+  nom                          String                         @db.VarChar(255)
+  pays_id                      Int
+  code_name                    String?                        @db.VarChar(10)
+  accounts_userprofile_sectors accounts_userprofile_sectors[]
+  clients_client               clients_client[]
+  medecins_medecin             medecins_medecin[]
+  regions_commune              regions_commune[]
+  regions_pays                 regions_pays                   @relation(fields: [pays_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "regions_wilaya_pays_id_fbec50e3_fk_regions_pays_id")
+
+  @@index([pays_id], map: "regions_wilaya_pays_id_fbec50e3")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model spends_spends {
+  id    BigInt  @id @default(autoincrement())
+  name  String?
+  price Int
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model supervisors_evaluations_supervisor_evaluation {
+  id        BigInt    @id @default(autoincrement())
+  added     DateTime  @db.Date
+  q1        Boolean
+  q2        Boolean
+  q3        Boolean
+  q4        Boolean
+  q5        Boolean
+  q6        Boolean
+  q7        Boolean
+  q8        Boolean
+  q9        Boolean
+  q10       Boolean
+  q11       Boolean
+  q12       Boolean
+  q13       Boolean
+  q14       Boolean
+  q15       Boolean
+  q16       Boolean
+  q17       Boolean
+  q18       Boolean
+  q19       Boolean
+  q20       Boolean
+  q21       Boolean
+  q22       Boolean
+  q23       Boolean
+  q24       Boolean
+  q25       Boolean
+  q26       Boolean
+  q27       Boolean
+  q28       Boolean
+  q29       Boolean
+  q30       Boolean
+  user_id   Int
+  auth_user auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "supervisors_evaluati_user_id_1f3cba0a_fk_auth_user")
+
+  @@index([added], map: "supervisors_evaluations_supervisor_evaluation_added_8cffde93")
+  @@index([user_id], map: "supervisors_evaluations_supervisor_evaluation_user_id_1f3cba0a")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model versement_creance {
+  id            BigInt    @id @default(autoincrement())
+  date          DateTime  @db.Date
+  attachement   String?   @db.VarChar(255)
+  user_id       Int
+  date_echeance DateTime  @db.Date
+  auth_user     auth_user @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "versement_creance_user_id_0e04d243_fk_auth_user_id")
+
+  @@index([user_id], map: "versement_creance_user_id_0e04d243")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model versement_creanceclient {
+  id               BigInt           @id @default(autoincrement())
+  date             DateTime         @db.Date
+  attachement      String?          @db.VarChar(255)
+  client_id        Int
+  user_id          Int
+  medecins_medecin medecins_medecin @relation(fields: [client_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "versement_creancecli_client_id_03dba88b_fk_medecins_")
+  auth_user        auth_user        @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "versement_creanceclient_user_id_26da0ed4_fk_auth_user_id")
+
+  @@index([client_id], map: "versement_creanceclient_client_id_03dba88b")
+  @@index([user_id], map: "versement_creanceclient_user_id_26da0ed4")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model versement_paybookuser {
+  id                  BigInt                @id @default(autoincrement())
+  date                DateTime              @db.Date
+  number              String?               @db.VarChar(200)
+  still_using         Boolean
+  user_id             Int
+  page_actuelle       Int?
+  page_debut          Int?
+  page_fin            Int?
+  auth_user           auth_user             @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "versement_paybookuser_user_id_ed0327c9_fk_auth_user_id")
+  versement_versement versement_versement[]
+
+  @@index([user_id], map: "versement_paybookuser_user_id_ed0327c9")
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model versement_versement {
+  id                    BigInt                @id @default(autoincrement())
+  added                 DateTime              @db.Date
+  recu                  String                @db.VarChar(200)
+  somme                 String                @db.VarChar(200)
+  way_of_payment        String                @db.VarChar(35)
+  numero_de_cheque      String                @db.VarChar(100)
+  attachement           String?               @db.VarChar(255)
+  paybook_id            BigInt
+  link                  String?               @db.VarChar(1000)
+  date_document         DateTime?             @db.Date
+  num_recu              String?               @db.VarChar(200)
+  updatable             Boolean
+  done                  Boolean
+  versement_paybookuser versement_paybookuser @relation(fields: [paybook_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "versement_versement_paybook_id_26833f2a_fk_versement")
+
+  @@index([paybook_id], map: "versement_versement_paybook_id_26833f2a")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model medecins_medecin_produit_rentabilite {
+  id               BigInt           @id @default(autoincrement())
+  rentabilite      Int              @db.SmallInt
+  note             String?
+  created_at       DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime         @default(now()) @db.Timestamptz(6)
+  medecin_id       Int
+  produit_id       Int
+  medecins_medecin medecins_medecin @relation(fields: [medecin_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecin_pro_medecin_id_f87466ec_fk_medecins_")
+  produits_produit produits_produit @relation(fields: [produit_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "medecins_medecin_pro_produit_id_8f882e93_fk_produits_")
+
+  @@unique([medecin_id, produit_id], map: "uq_medecin_produit_rentabilite")
+  @@index([medecin_id], map: "medecins_medecin_produit_rentabilite_medecin_id_f87466ec")
+  @@index([produit_id], map: "medecins_medecin_produit_rentabilite_produit_id_8f882e93")
+}
